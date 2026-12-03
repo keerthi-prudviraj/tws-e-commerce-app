@@ -8,7 +8,7 @@ export async function createCookies(token: string) {
   // Log cookie creation
   console.log('Creating cookie with domain:', url.hostname);
   
-  cookies().set({
+  (await cookies()).set({
     name: "token",
     value: token,
     httpOnly: false, // Allow client-side access
@@ -21,14 +21,14 @@ export async function createCookies(token: string) {
 }
 
 export async function removeCookies() {
-  cookies().delete({
+  (await cookies()).delete({
     name: "token",
     path: "/",
   });
 }
 
 export async function getCookies(name: string) {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const cookie = await cookieStore.get(name);
   return cookie;
 }

@@ -1,4 +1,4 @@
-import BannerSlider from "@/components/BannerSlider";
+﻿import BannerSlider from "@/components/BannerSlider";
 import BekaryCategories from "@/components/BekaryCategories";
 import FilterNav from "@/components/filters/FilterNav";
 import HeroSlider from "@/components/heros/HeroSlider";
@@ -39,9 +39,7 @@ type ShopNames =
 
 type LayoutProps = Readonly<{
   children: React.ReactNode;
-  params: {
-    shop: string;
-  };
+  params: Promise<{ shop: string }>;
 }>;
 
 // Dynamic metadata
@@ -236,3 +234,4 @@ const layout = async ({ children, params }: LayoutProps) => {
 };
 
 export default layout;
+

@@ -6,15 +6,13 @@ import { Metadata, ResolvingMetadata } from "next";
 import { Suspense } from "react";
 
 type SingleProductPageProps = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
-export async function generateMetadata(
-  { params }: SingleProductPageProps,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata(props: SingleProductPageProps, parent: ResolvingMetadata): Promise<Metadata> {
+  const params = await props.params;
   // read route params
   const slug = params.slug;
 
@@ -28,9 +26,13 @@ export async function generateMetadata(
   };
 }
 
-const SingleProductPage = async ({
-  params: { slug },
-}: SingleProductPageProps) => {
+const SingleProductPage = async (props: SingleProductPageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
   const res = await fetchData.get(`/singleProduct/${slug}`);
   const product: SingleProductType | null = res.data || null;
 

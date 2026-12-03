@@ -4,10 +4,8 @@ import Order from '@/lib/models/order';
 import { requireAuth } from '@/lib/auth/utils';
 
 // Get single order
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { orderId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ orderId: string }> }) {
+  const params = await props.params;
   try {
     const auth = await requireAuth(request);
     await dbConnect();
@@ -34,10 +32,8 @@ export async function GET(
 }
 
 // Update order status (admin only)
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { orderId: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ orderId: string }> }) {
+  const params = await props.params;
   try {
     const auth = await requireAuth(request);
     if (auth.role !== 'admin') {
@@ -74,10 +70,8 @@ export async function PUT(
 }
 
 // Cancel order
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { orderId: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ orderId: string }> }) {
+  const params = await props.params;
   try {
     const auth = await requireAuth(request);
     await dbConnect();

@@ -1,17 +1,19 @@
-import ProductGrid from "@/components/ProductGrid";
+﻿import ProductGrid from "@/components/ProductGrid";
 import SelectedFilters from "@/components/filters/SelectedFilters";
 import ProductLoader from "@/components/loader/ProductLoader";
 import { Suspense } from "react";
 
 type CategoryPageProps = {
-  searchParams: SearchParamsType;
-  params: {
+  searchParams: Promise<SearchParamsType>;
+  params: Promise<{
     category: string;
     shop: string;
-  };
+  }>;
 };
 
-const CategoryPage = ({ params, searchParams }: CategoryPageProps) => {
+const CategoryPage = async (props: CategoryPageProps) => {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   return (
     <section className="category-page">
       <SelectedFilters />
@@ -23,3 +25,4 @@ const CategoryPage = ({ params, searchParams }: CategoryPageProps) => {
 };
 
 export default CategoryPage;
+

@@ -50,13 +50,14 @@ const banners = [
   },
 ];
 
-export default function Home({
-  searchParams,
-}: {
-  searchParams: {
-    featured: string;
-  };
-}) {
+export default async function Home(
+  props: {
+    searchParams: Promise<{
+      featured: string;
+    }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   return (
     <main>
       <HeroSlider heroImages={heroImages} />
