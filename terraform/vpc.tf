@@ -10,7 +10,7 @@ module "vpc" {
   private_subnets = local.private_subnets
   intra_subnets   = local.intra_subnets
 
-  enable_nat_gateway = true
+  enable_nat_gateway = false
 
   public_subnet_tags = {
     "kubernetes.io/role/elb" = 1
@@ -19,7 +19,7 @@ module "vpc" {
   private_subnet_tags = {
     "kubernetes.io/role/internal-elb" = 1
   }
-   # Ensure public subnets auto-assign public IPs
+
   map_public_ip_on_launch = true
 
 }
