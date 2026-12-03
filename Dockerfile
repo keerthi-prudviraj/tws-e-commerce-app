@@ -13,8 +13,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Install dependencies and clean npm cache
+RUN npm ci && npm cache clean --force
 
 # Copy project files
 COPY . .
@@ -27,8 +27,10 @@ FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-# Update OS packages
-RUN apk upgrade --no-cache
+# Update OS packages and remove unnecessary npm tooling
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm && \
+    rm -f /usr/local/bin/npm /usr/local/bin/npx
 
 # Set environment variables
 ENV NODE_ENV=production

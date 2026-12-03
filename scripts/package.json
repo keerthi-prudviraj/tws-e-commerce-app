@@ -1,0 +1,12 @@
+{
+  "name": "easyshop-migration",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "mongoose": "8.24.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}
