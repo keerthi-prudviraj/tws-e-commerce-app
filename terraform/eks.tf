@@ -1,4 +1,3 @@
-
 module "eks" {
 
   source  = "terraform-aws-modules/eks/aws"
@@ -6,6 +5,8 @@ module "eks" {
 
   cluster_name    = local.name
   cluster_version = "1.35"
+
+  enable_irsa = true
 
   cluster_endpoint_private_access = true
   cluster_endpoint_public_access  = true
@@ -19,9 +20,11 @@ module "eks" {
     coredns = {
       most_recent = true
     }
+
     kube-proxy = {
       most_recent = true
     }
+
     vpc-cni = {
       most_recent = true
     }
