@@ -41,3 +41,6 @@ README.md
 coverage
 reports
 trivy-results
+
+**/node_modules
+**/.next

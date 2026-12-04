@@ -4,6 +4,7 @@ metadata:
   name: mongodb-pvc
   namespace: easyshop
 spec:
+  storageClassName: easyshop-gp3
   accessModes:
     - ReadWriteOnce
   resources:

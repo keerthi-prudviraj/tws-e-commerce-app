@@ -4,8 +4,11 @@ metadata:
   name: mongodb-service
   namespace: easyshop
 spec:
-  ports:
-    - port: 27017
-      targetPort: 27017
+  clusterIP: None
   selector:
     app: mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: 27017
+      protocol: TCP

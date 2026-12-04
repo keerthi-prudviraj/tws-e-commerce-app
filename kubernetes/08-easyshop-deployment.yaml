@@ -15,31 +15,26 @@ spec:
     spec:
       containers:
         - name: easyshop
-          image: trainwithshubham/easyshop-app:1
-          imagePullPolicy: Always
+          image: prudvirajkeerthi/easyshop-app:3
+          imagePullPolicy: IfNotPresent
+
           ports:
             - containerPort: 3000
+
           envFrom:
             - configMapRef:
                 name: easyshop-config
             - secretRef:
                 name: easyshop-secrets
-          env:
-            - name: NEXTAUTH_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: easyshop-config
-                  key: NEXTAUTH_URL
-            - name: NEXTAUTH_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: easyshop-secrets
-                  key: NEXTAUTH_SECRET
-            - name: JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: easyshop-secrets
-                  key: JWT_SECRET
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
           resources:
             requests:
               memory: "256Mi"
@@ -47,21 +42,21 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
+
           startupProbe:
-            httpGet:
-              path: /
+            tcpSocket:
               port: 3000
             failureThreshold: 30
             periodSeconds: 10
+
           readinessProbe:
             httpGet:
               path: /
               port: 3000
-            initialDelaySeconds: 20
             periodSeconds: 15
+            timeoutSeconds: 5
+
           livenessProbe:
-            httpGet:
-              path: /
+            tcpSocket:
               port: 3000
-            initialDelaySeconds: 25
             periodSeconds: 20

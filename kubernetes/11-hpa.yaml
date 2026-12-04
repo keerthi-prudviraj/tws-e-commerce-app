@@ -8,8 +8,10 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: easyshop
+
   minReplicas: 2
-  maxReplicas: 5
+  maxReplicas: 3
+
   metrics:
     - type: Resource
       resource:

@@ -83,3 +83,6 @@ terra-key.pub
 # Terraform crash logs
 crash.log
 crash.*.log
+# Node.js dependencies and build output
+node_modules/
+.next/
