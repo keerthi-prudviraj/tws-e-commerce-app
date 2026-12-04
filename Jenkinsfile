@@ -16,6 +16,9 @@ pipeline {
         DOCKER_IMAGE_NAME = 'prudvirajkeerthi/easyshop-app'
         DOCKER_MIGRATION_IMAGE_NAME = 'prudvirajkeerthi/easyshop-migration'
         DOCKER_IMAGE_TAG = "${BUILD_NUMBER}"
+
+        GITOPS_REPO = 'https://github.com/keerthi-prudviraj/easyshop-gitops.git'
+        GITOPS_BRANCH = 'main'
     }
 
     stages {
@@ -128,6 +131,7 @@ pipeline {
                 ]) {
                     sh '''
                         set +x
+
                         export DOCKER_CONFIG=$(mktemp -d)
                         trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
@@ -141,6 +145,69 @@ pipeline {
 
                         docker logout
                     '''
+                }
+            }
+        }
+
+        stage('Update GitOps Repository') {
+            steps {
+                dir('gitops-repo') {
+                    deleteDir()
+
+                    withCredentials([
+                        gitUsernamePassword(
+                            credentialsId: 'github-gitops-credentials',
+                            gitToolName: 'Default'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+                            set -eu
+
+                            git clone \
+                                --branch "$GITOPS_BRANCH" \
+                                --single-branch \
+                                "$GITOPS_REPO" .
+
+                            git config user.name "Jenkins CI"
+                            git config user.email "jenkins@easyshop.local"
+
+                            APP_FILE="kubernetes/08-easyshop-deployment.yaml"
+                            MIGRATION_FILE="migrations/12-migration-job.yaml"
+
+                            echo "Updating application image tag..."
+
+                            sed -i "s|image: ${DOCKER_IMAGE_NAME}:.*|image: ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}|" "$APP_FILE"
+
+                            echo "Updating migration image tag..."
+
+                            sed -i "s|image: ${DOCKER_MIGRATION_IMAGE_NAME}:.*|image: ${DOCKER_MIGRATION_IMAGE_NAME}:${DOCKER_IMAGE_TAG}|" "$MIGRATION_FILE"
+
+                            echo "Verifying updated image tags..."
+
+                            grep -F "image: ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}" "$APP_FILE"
+
+                            grep -F "image: ${DOCKER_MIGRATION_IMAGE_NAME}:${DOCKER_IMAGE_TAG}" "$MIGRATION_FILE"
+
+                            echo "Validating Kubernetes manifests..."
+
+                            kubectl kustomize kubernetes > /dev/null
+
+                            git add "$APP_FILE" "$MIGRATION_FILE"
+
+                            git diff --cached --check
+
+                            if git diff --cached --quiet; then
+                                echo "No GitOps changes required."
+                            else
+                                git commit -m "Deploy EasyShop build ${DOCKER_IMAGE_TAG}"
+
+                                git push origin "$GITOPS_BRANCH"
+
+                                echo "GitOps repository updated successfully!"
+                            fi
+                        '''
+                    }
                 }
             }
         }
@@ -160,11 +227,11 @@ pipeline {
 
     post {
         success {
-            echo 'CI pipeline completed successfully!'
+            echo 'CI and GitOps pipeline completed successfully!'
         }
 
         failure {
-            echo 'CI pipeline failed. Check console output.'
+            echo 'Pipeline failed. Check console output.'
         }
 
         always {
